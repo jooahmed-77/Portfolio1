@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Youssef Ahmed | Full-Stack Developer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 3D Background Canvas -->
+  <canvas id="bg-3d" aria-hidden="true"></canvas>
+
+  <!-- Top Navigation & Language Switcher -->
+  <header class="topbar">
+    <div class="brand">JA // 3D</div>
+    <nav class="lang-switcher" aria-label="Language switcher">
+      <button type="button" class="lang-btn active" data-lang="en">EN</button>
+      <button type="button" class="lang-btn" data-lang="de">DE</button>
+      <button type="button" class="lang-btn" data-lang="ar">AR</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- Hero Section -->
+    <section class="hero">
+      <h1 class="gsap-hero" data-i18n="heroTitle">Youssef Ahmed</h1>
+      <p class="subtitle gsap-hero" data-i18n="heroSubtitle">
+        Full-Stack Developer • Interactive 3D &amp; Modern Web Systems
+      </p>
+      <p class="about gsap-hero" data-i18n="aboutText">
+        Building fast, scalable web applications with clean UI, motion, and cloud backends.
+      </p>
+    </section>
+
+    <!-- Skills Section -->
+    <section class="section">
+      <h2 class="section-title gsap-reveal" data-i18n="skillsTitle">Skills</h2>
+      <div id="skills-list" class="skills-grid"></div>
+    </section>
+
+    <!-- Projects Section -->
+    <section class="section">
+      <h2 class="section-title gsap-reveal" data-i18n="projectsTitle">Projects</h2>
+      <div id="projects-list" class="projects-grid"></div>
+    </section>
+  </main>
+
+  <!-- Hidden Admin Password Modal (Shortcut: Ctrl + Shift + K) -->
+  <div id="admin-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="modal-card">
+      <h3 id="admin-modal-title">Admin Access</h3>
+      <p class="muted">Enter password to unlock portfolio manager.</p>
+      <input type="password" id="admin-pass-input" placeholder="Password" autocomplete="off" />
+      <div class="modal-actions">
+        <button type="button" id="admin-login-btn">Unlock</button>
+        <button type="button" id="admin-cancel-btn" class="secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Admin Dashboard (Full CRUD for Text, Projects & Skills) -->
+  <aside id="admin-panel" class="admin-panel hidden" aria-label="Admin Dashboard">
+    <div class="admin-header">
+      <h2>Admin Dashboard</h2>
+      <button type="button" id="admin-close-btn" class="secondary">Close</button>
+    </div>
+
+    <!-- 1. Edit Site Text by Language -->
+    <div class="admin-block">
+      <h3>Site Text (EN / DE / AR)</h3>
+      <label for="admin-text-lang">Language</label>
+      <select id="admin-text-lang">
+        <option value="en">English (EN)</option>
+        <option value="de">Deutsch (DE)</option>
+        <option value="ar">العربية (AR)</option>
+      </select>
+
+      <label for="admin-hero-title">Hero Title</label>
+      <input type="text" id="admin-hero-title" placeholder="Hero Title" />
+
+      <label for="admin-hero-subtitle">Hero Subtitle</label>
+      <input type="text" id="admin-hero-subtitle" placeholder="Hero Subtitle" />
+
+      <label for="admin-about-text">About Text</label>
+      <textarea id="admin-about-text" rows="3" placeholder="About Text"></textarea>
+
+      <button type="button" id="save-text-btn">Save Site Text</button>
+    </div>
+
+    <!-- 2. Add / Update Project -->
+    <div class="admin-block">
+      <h3 id="project-form-heading">Add Project</h3>
+      <input type="hidden" id="edit-project-id" />
+
+      <label for="proj-title">Title</label>
+      <input type="text" id="proj-title" placeholder="Project Title" />
+
+      <label for="proj-stack">Tech Stack</label>
+      <input type="text" id="proj-stack" placeholder="React, Three.js, Firebase" />
+
+      <label for="proj-desc">Description</label>
+      <textarea id="proj-desc" rows="2" placeholder="Short project description"></textarea>
+
+      <label for="proj-url">Live URL</label>
+      <input type="url" id="proj-url" placeholder="https://example.com" />
+
+      <div class="row-actions">
+        <button type="button" id="save-project-btn">Save Project</button>
+        <button type="button" id="cancel-edit-project-btn" class="secondary hidden">Cancel Edit</button>
+      </div>
+
+      <div id="admin-projects-manage" class="admin-list"></div>
+    </div>
+
+    <!-- 3. Add / Delete Skill -->
+    <div class="admin-block">
+      <h3>Skills</h3>
+      <div class="row-inline">
+        <input type="text" id="skill-input" placeholder="New Skill (e.g. TypeScript)" />
+        <button type="button" id="add-skill-btn">Add</button>
+      </div>
+      <div id="admin-skills-manage" class="admin-list"></div>
+    </div>
+  </aside>
+
+  <!-- Three.js & GSAP -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <!-- Firebase Firestore SDK (Modular v10) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDocs,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyD0LwLkVlrm-7qdABTmaSOj3OSescw2gto",
+      authDomain: "portfolio-6e176.firebaseapp.com",
+      projectId: "portfolio-6e176",
+      storageBucket: "portfolio-6e176.firebasestorage.app",
+      messagingSenderId: "835135840779",
+      appId: "1:835135840779:web:4babdb7a251cd2d2209d0e",
+      measurementId: "G-466KQ9DKM1"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    window.firebaseDB = {
+      db,
+      collection,
+      doc,
+      getDocs,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    };
+
+    window.dispatchEvent(new Event("firebase-ready"));
+  </script>
+
+  <script src="script.js"></script>
+</body>
+</html>
